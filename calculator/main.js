@@ -7,11 +7,11 @@ const equalsButton = document.querySelector(".equals");
 const clearButton = document.querySelector(".clear");
 const backspaceButton = document.querySelector(".backspace");
 
-let firstNumber = "";
+let number1 = null;
 let operator = "";
-let secondNumber = "";
+let number2 = null;
+let waitingForNumber2 = false;
 let shouldClearExpression = false;
-let shouldResetDisplayValue = false;
 let dividedByZero = false;
 
 //===============================================================
@@ -33,11 +33,11 @@ function unformatNumber(number) {
   return number.split(",").join("");
 }
 
-function getDisplayNum() {
+function getDisplayNumber() {
   return unformatNumber(displayNumDiv.textContent);
 }
 
-function setDisplayNum(number) {
+function setDisplayNumber(number) {
   if (number === null) {
     displayNumDiv.textContent = "Cannot divide by zero";
   } else {
@@ -46,7 +46,7 @@ function setDisplayNum(number) {
 }
 
 function canAddCharacter() {
-  return getDisplayNum().length < 15;
+  return getDisplayNumber().length < 15;
 }
 
 function checkBeforeInputting() {
@@ -59,9 +59,9 @@ function checkBeforeInputting() {
     expressionDiv.textContent = "";
     shouldClearExpression = false;
   }
-  if (shouldResetDisplayValue) {
-    setDisplayNum(0);
-    shouldResetDisplayValue = false;
+  if (waitingForNumber2) {
+    setDisplayNumber(0);
+    waitingForNumber2 = false;
   }
   /* I put this after the above condition because the division by zero message
   exceeds the 15-character limit and this won't allow inputting a digit without
@@ -72,10 +72,10 @@ function checkBeforeInputting() {
 }
 
 function handleDivisionByZero() {
-  setDisplayNum(null);
-  firstNumber = "";
+  setDisplayNumber(null);
+  number1 = "";
   operator = "";
-  secondNumber = "";
+  number2 = "";
   // Disable operator, equals, and backspace buttons
   operatorButtons.forEach((button) => {
     button.disabled = true;
@@ -93,7 +93,7 @@ function enableButtons() {
 }
 
 function round(number) {
-  return number * 100 / 100;
+  return (number * 100) / 100;
 }
 
 //=======================================================================
@@ -105,10 +105,10 @@ function inputDigit(digit) {
   if (checkBeforeInputting()) {
     return;
   }
-  if (getDisplayNum() === "0") {
-    setDisplayNum(digit);
+  if (getDisplayNumber() === "0") {
+    setDisplayNumber(digit);
   } else {
-    setDisplayNum(getDisplayNum() + digit);
+    setDisplayNumber(getDisplayNumber() + digit);
   }
   // console.log("inputDigit: ", digit);
 }
@@ -117,8 +117,8 @@ function inputDecimalPoint() {
   if (checkBeforeInputting()) {
     return;
   }
-  if (!getDisplayNum().includes(".")) {
-    setDisplayNum(getDisplayNum() + ".");
+  if (!getDisplayNumber().includes(".")) {
+    setDisplayNumber(getDisplayNumber() + ".");
   }
 }
 
@@ -152,68 +152,70 @@ function operate(operator, a, b) {
 }
 
 function handleOperator(localOperator) {
-  if (firstNumber && !shouldResetDisplayValue) {
-    secondNumber = getDisplayNum();
-    const result = operate(operator, firstNumber, secondNumber);
+  if (waitingForNumber2) return;
+
+  if (!number1) {
+    number1 = getDisplayNumber();
+  } else {
+    number2 = getDisplayNumber();
+    const result = operate(operator, number1, number2);
     if (result !== null) {
-      firstNumber = round(result);
-      // Clear secondNumber so that pressing an operator after a successful calculation won't run this conditional block
-      secondNumber = "";
-      setDisplayNum(firstNumber);
+      number1 = round(result);
+      // Clear number2 so that pressing an operator after a successful calculation won't run this conditional block
+      number2 = null;
+      setDisplayNumber(number1);
     } else {
       handleDivisionByZero();
     }
-  } else {
-    firstNumber = getDisplayNum();
   }
 
   if (!dividedByZero) {
-    expressionDiv.textContent = `${formatNumber(firstNumber)} ${localOperator}`;
+    expressionDiv.textContent = `${formatNumber(number1)} ${localOperator}`;
   }
   operator = localOperator;
+  waitingForNumber2 = true;
   // So that when using the result of equals() for another operation, pressing a digit
   // won't clear the expression
   shouldClearExpression = false;
   // ----------------------------------------------------------------------------
-  shouldResetDisplayValue = true;
 }
 
 function equals() {
-  if (firstNumber && !shouldResetDisplayValue) {
-    secondNumber = getDisplayNum();
-    expressionDiv.textContent = `${formatNumber(firstNumber)} ${operator} ${formatNumber(secondNumber)} =`;
-    const result = operate(operator, firstNumber, secondNumber);
-    console.log(result);
-    if (result !== null) {
-      firstNumber = "";
-      operator = "";
-      secondNumber = "";
-      setDisplayNum(round(result));
-    } else {
-      handleDivisionByZero();
-    }
-    shouldClearExpression = true;
-    shouldResetDisplayValue = true;
+  if (!number1 || waitingForNumber2) return;
+
+  number2 = getDisplayNumber();
+  expressionDiv.textContent = `${formatNumber(number1)} ${operator} ${formatNumber(number2)} =`;
+  const result = operate(operator, number1, number2);
+  console.log(result);
+  if (result !== null) {
+    number1 = null;
+    operator = "";
+    number2 = null;
+    setDisplayNumber(round(result));
+  } else {
+    handleDivisionByZero();
   }
+  shouldClearExpression = true;
+  waitingForNumber2 = false;
 }
 
 function backspace() {
-  if (getDisplayNum().length === 1) {
-    setDisplayNum("0");
+  if (getDisplayNumber().length === 1) {
+    setDisplayNumber(0);
   } else {
-    setDisplayNum(getDisplayNum().slice(0, -1));
+    setDisplayNumber(getDisplayNumber().slice(0, -1));
   }
 }
 
 function clear() {
-  firstNumber = "";
+  number1 = "";
   operator = "";
-  secondNumber = "";
+  number2 = "";
+  waitingForNumber2 = false;
   shouldClearExpression = false;
-  shouldResetDisplayValue = false;
   dividedByZero = false;
   expressionDiv.textContent = "";
-  setDisplayNum("0");
+  setDisplayNumber(0);
 }
 
 //===========================================================================
