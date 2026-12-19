@@ -1,5 +1,11 @@
 const MAX_DIGITS = 15;
 const ERROR_MESSAGE = "Error";
+const OPERATIONS = {
+  "+": (a, b) => a + b,
+  "-": (a, b) => a - b,
+  "*": (a, b) => a * b,
+  "/": (a, b) => a / b,
+};
 
 class Calculator {
   constructor() {
@@ -10,32 +16,15 @@ class Calculator {
     this.displayExpression = "";
     this.displayNumber = "0";
     this.storedNumber = null;
-    this.operator = null;
+    this.operator = "";
     this.isAwaitingInput = true;
     // this.hasDividedByZero = false;
   }
 
-  add = (a, b) => a + b;
-
-  subtract = (a, b) => a - b;
-
-  multiply = (a, b) => a * b;
-
-  divide = (a, b) => a / b;
-
   operate(operator, a, b) {
     a = Number(a);
     b = Number(b);
-    switch (operator) {
-      case "+":
-        return this.add(a, b);
-      case "-":
-        return this.subtract(a, b);
-      case "*":
-        return this.multiply(a, b);
-      case "/":
-        return this.divide(a, b);
-    }
+    return OPERATIONS[operator](a, b);
   }
 
   inputDigit(digit) {
@@ -49,21 +38,31 @@ class Calculator {
     }
   }
 
-  inputDecimal() {
+  inputDecimalPoint() {
     this.#recoverFromError();
 
-    
+    if (this.isAwaitingInput) {
+      this.displayNumber = "0.";
+      this.isAwaitingInput = false;
+    } else if (!this.displayNumber.includes(".")) {
+      this.displayNumber += ".";
+    }
   }
 
   handleOperator(operator) {
-    if (this.#hasError() || this.isAwaitingInput) return;
+    if (this.#hasError()) return;
 
     if (!this.storedNumber) {
       this.storedNumber = this.displayNumber;
-    } else {
-      const result = operate(operator, this.storedNumber, this.displayNumber);
-      this.storedNumber = this.#format(result);
+      // don't put this as a guard clause because you won't be able to change the operation
+    } else if (!this.isAwaitingInput) {
+      const result = this.operate(
+        this.operator,
+        this.storedNumber,
+        this.displayNumber,
+      );
       this.displayNumber = this.#format(result);
+      this.storedNumber = this.#format(result);
     }
 
     // this.displayExpression = `${this.storedNumber} + `;
@@ -72,14 +71,33 @@ class Calculator {
   }
 
   equals() {
-    if (this.#hasError() || !this.storedNumber || this.isAwaitingInput)
-      return;
-    
-    const result = operate(operator, this.storedNumber, this.displayNumber);
-    this.storedNumber = null;
+    if (this.#hasError() || !this.storedNumber || this.isAwaitingInput) return;
+
+    const result = this.operate(
+      this.operator,
+      this.storedNumber,
+      this.displayNumber,
+    );
     this.displayNumber = this.#format(result);
+    this.storedNumber = null;
+    this.operator = "";
+    this.isAwaitingInput = true;
 
     // this.displayExpression = `${}`
+  }
+
+  backspace() {
+    if (this.#hasError()) {
+      this.clear();
+      return;
+    }
+    if (this.isAwaitingInput) return;
+
+    if (this.displayNumber.length > 1) {
+      this.displayNumber = this.displayNumber.slice(0, -1);
+    } else {
+      this.displayNumber = "0";
+    }
   }
 
   #format(number) {
@@ -88,10 +106,12 @@ class Calculator {
   }
 
   #hasError() {
-    return this.displayNumber = ERROR_MESSAGE;
+    return this.displayNumber === ERROR_MESSAGE;
   }
 
   #recoverFromError() {
     if (this.#hasError()) this.clear();
   }
 }
+
+export { OPERATIONS, Calculator };

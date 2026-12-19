@@ -10,34 +10,38 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="calculator">
+    <main class="calculator">
         <div class="display">
             <div class="display__expression"></div>
             <div class="display__number">0</div>
         </div>
         
-        <div class="buttons">
-            <button class="clear" data-key="Escape">C</button>
-            <button class="backspace" data-key="Backspace">⌫</button>
-            <button class="operator" data-key="/">÷</button>
-            <button class="digit" data-key="7">7</button>
-            <button class="digit" data-key="8">8</button>
-            <button class="digit" data-key="9">9</button>
-            <button class="operator" data-key="*">×</button>
-            <button class="digit" data-key="4">4</button>
-            <button class="digit" data-key="5">5</button>
-            <button class="digit" data-key="6">6</button>
-            <button class="operator" data-key="-">-</button>
-            <button class="digit" data-key="1">1</button>
-            <button class="digit" data-key="2">2</button>
-            <button class="digit" data-key="3">3</button>
-            <button class="operator" data-key="+">+</button>
-            <button class="digit zero" data-key="0">0</button>
-            <button class="decimal-point" data-key=".">.</button>
-            <button class="equals" data-key="=">=</button>
-        </div>
-    </div>
+        <div class="calculator__buttons">
+            <button type="button" class="calculator__button" data-action="clear">C</button>
+            <button type="button" class="calculator__button" data-action="backspace">⌫</button>
+            <button type="button" class="calculator__button" data-operator="/">÷</button>
 
-    <script src="main.js"></script>
+            <button type="button" class="calculator__button" data-digit="7">7</button>
+            <button type="button" class="calculator__button" data-digit="8">8</button>
+            <button type="button" class="calculator__button" data-digit="9">9</button>
+            <button type="button" class="calculator__button" data-operator="*">×</button>
+
+            <button type="button" class="calculator__button" data-digit="4">4</button>
+            <button type="button" class="calculator__button" data-digit="5">5</button>
+            <button type="button" class="calculator__button" data-digit="6">6</button>
+            <button type="button" class="calculator__button" data-operator="-">-</button>
+
+            <button type="button" class="calculator__button" data-digit="1">1</button>
+            <button type="button" class="calculator__button" data-digit="2">2</button>
+            <button type="button" class="calculator__button" data-digit="3">3</button>
+            <button type="button" class="calculator__button" data-operator="+">+</button>
+
+            <button type="button" class="calculator__button" data-digit="0">0</button>
+            <button type="button" class="calculator__button" data-action="decimal-point">.</button>
+            <button type="button" class="calculator__button" data-action="equals">=</button>
+        </div>
+      </main>
+
+    <script src="main.js" type="module"></script>
 </body>
 </html>
